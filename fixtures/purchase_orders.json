@@ -1,0 +1,5 @@
+[
+  {"po_number": "PO-10021", "vendor": "Northwind Paper Co.", "amount": 1240.00, "open": true},
+  {"po_number": "PO-10022", "vendor": "Acme Fasteners", "amount": 8900.00, "open": true},
+  {"po_number": "PO-10023", "vendor": "Blue Harbor Logistics", "amount": 450.00, "open": false}
+]
