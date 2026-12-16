@@ -1,6 +1,11 @@
 # Framework vs. Harness Lab
 
-A runnable, offline comparison of the two ways to build an agent system: assembling behaviour yourself from **framework** components (models, tools, state, explicit orchestration), or configuring an **agent harness** that packages a tool loop with an operating environment (file access, command execution, context management, progress tracking, delegation). The lab builds a small version of each, composes them, and then does the one test that tells you most about an agent system: it interrupts a run and resumes it three different ways.
+Interrupt an invoice-processing agent and resume it three ways. Compare how
+much work each approach repeats and whether it accepts a false completion claim.
+
+A **framework** defines the workflow graph, tools and shared state.
+An **agent harness** runs the tool loop, controls file access and records
+progress. This lab builds one of each and shows how they work together.
 
 Everything runs with the standard library and a deterministic scripted agent, so every number below is reproducible. An optional adapter for an OpenAI-compatible chat endpoint is included for the extraction step (`LLM_API_KEY` placeholder) but nothing depends on it.
 
@@ -10,25 +15,7 @@ Everything runs with the standard library and a deterministic scripted agent, so
 
 **Harness side (`fvh/harness.py`).** A configurable loop around an agent with filesystem tools, test execution, a policy (which tools need approval, which paths are writable, whether the limits also bind delegated subagents), context management (old tool output is offloaded to files and replaced by a one-line pointer), and progress tracking kept *outside* the conversation: `tasks.json` records what remains, `progress.md` what changed, `commits.jsonl` what the files looked like, `tests.json` what passed. The harness runs the loop, but it does not take the agent's word for "done": a completion claim is accepted only after the harness re-runs the tests itself.
 
-```mermaid
-flowchart LR
-    subgraph framework["framework: explicit orchestration"]
-        E[extract<br/>model proposes] --> V[validate<br/>code checks POs] --> R{route}
-        R -->|clean| S[submit<br/>authorization gate -> ledger]
-        R -->|discrepancy| I[investigate<br/>open-ended loop inside the graph] --> RV[review]
-    end
-    subgraph harness["harness: configured environment"]
-        A[agent.act] --> P{policy}
-        P -->|allowed| T[tools: read / write / list / run_tests / delegate]
-        P -->|denied| A
-        T --> C[context: offload old output]
-        T --> K[tracker: tasks.json progress.md commits.jsonl tests.json]
-        K --> A
-        A -->|done?| VF[verify: run tests] -->|fail| A
-    end
-    W[outer workflow step] -.delegates investigation.-> A
-    VF -.evidence.-> W
-```
+![Framework vs. Harness Lab · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
